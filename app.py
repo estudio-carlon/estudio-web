@@ -681,6 +681,10 @@ def aplicar_pago_periodos(c, cliente_id, periodos, pago):
         if not row:
             c.execute("INSERT INTO cuentas(cliente_id,periodo,debe,haber) VALUES(%s,%s,%s,0)",(cliente_id,per,abono))
             row=(abono,0)
+        elif abono>0 and float(row[0])==0 and float(row[1])==0 and len(per)==7 and per[2]=="/":
+            # Periodo generado en $0 (el cliente no tenia honorario cargado): usar el honorario actual
+            c.execute("UPDATE cuentas SET debe=%s WHERE cliente_id=%s AND periodo=%s",(abono,cliente_id,per))
+            row=(abono,0)
         saldo=max(float(row[0])-float(row[1]),0)
         imp=restante if i==len(periodos)-1 else min(restante,saldo)
         if imp>0:
